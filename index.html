@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#090a0f">
+    <title>CyberTrax - Neon Pulse</title>
+    <style>
+        :root {
+            --bg: #090a0f;
+            --panel: #141722;
+            --pink: #ff00ff;
+            --cyan: #00ffff;
+            --text: #e0e0e0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            padding-bottom: 120px; 
+            overflow-x: hidden; 
+            line-height: 1.4;
+        }
+        
+        header { 
+            background: rgba(20, 23, 34, 0.95); 
+            padding: 15px 20px; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            border-bottom: 1px solid var(--cyan); 
+            box-shadow: 0 0 15px rgba(0,255,255,0.2); 
+            backdrop-filter: blur(10px); 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            flex-wrap: wrap; 
+            gap: 12px;
+        }
+        h1 { 
+            color: var(--pink); 
+            text-shadow: 0 0 10px var(--pink); 
+            letter-spacing: 2px; 
+            margin: 0; 
+            font-size: 1.8rem;
+        }
+        
+        .search-container { 
+            flex: 1; 
+            min-width: 220px; 
+            max-width: 100%;
+        }
+        input[type="text"] {
+            width: 100%; 
+            padding: 12px 18px; 
+            background: rgba(0,0,0,0.7); 
+            border: 1px solid var(--cyan);
+            color: var(--cyan); 
+            border-radius: 25px; 
+            outline: none; 
+            transition: 0.3s;
+            box-shadow: inset 0 0 10px rgba(0,255,255,0.1); 
+            font-size: 16px;
+        }
+        input[type="text"]:focus { 
+            box-shadow: 0 0 15px rgba(0,255,255,0.4), inset 0 0 10px rgba(0,255,255,0.2); 
+        }
+        
+        #authPanel {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .auth-btn {
+            background: var(--cyan);
+            color: #000;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(0,255,255,0.3);
+            white-space: nowrap;
+        }
+        .auth-btn:hover {
+            box-shadow: 0 0 20px rgba(0,255,255,0.6);
+            transform: scale(1.05);
+        }
+        .signup-btn { background: var(--pink); }
+        .logout-btn { background: #ff00ff; color: #000; }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 25px auto; 
+            padding: 0 15px; 
+        }
+        
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 25px; 
+        }
+        
+        .card {
+            background: var(--panel); 
+            border: 1px solid #333; 
+            border-radius: 12px; 
+            overflow: hidden;
+            transition: 0.4s; 
+            position: relative;
+        }
+        .card:hover { 
+            border-color: var(--pink); 
+            box-shadow: 0 0 20px rgba(255,0,255,0.3); 
+            transform: translateY(-5px); 
+        }
+        
+        .poster-container { 
+            position: relative; 
+            cursor: pointer; 
+        }
+        .poster-container img { 
+            width: 100%; 
+            height: 220px; 
+            object-fit: cover; 
+            transition: 0.3s; 
+        }
+        .poster-container:hover img { opacity: 0.7; }
+        
+        .play-overlay {
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%);
+            font-size: 48px; 
+            color: var(--cyan); 
+            text-shadow: 0 0 15px var(--cyan);
+            opacity: 0; 
+            transition: 0.3s; 
+            pointer-events: none;
+        }
+        .poster-container:hover .play-overlay { opacity: 1; }
+
+        .card-content { padding: 18px; }
+        .title { 
+            font-size: 19px; 
+            color: #fff; 
+            margin-bottom: 6px; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+        }
+        .desc { 
+            font-size: 13.5px; 
+            color: #aaa; 
+            margin-bottom: 14px; 
+            height: 38px; 
+            overflow: hidden; 
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        
+        .actions { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-top: 1px solid #333; 
+            padding-top: 14px; 
+            font-size: 13.5px;
+        }
+        .btn-action { 
+            background: none; 
+            border: none; 
+            color: var(--text); 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            gap: 5px; 
+            transition: 0.3s; 
+            padding: 6px 8px;
+            border-radius: 6px;
+        }
+        .btn-action:hover { 
+            color: var(--cyan); 
+            text-shadow: 0 0 8px var(--cyan); 
+        }
+        .btn-action.like:hover { 
+            color: var(--pink); 
+            text-shadow: 0 0 8px var(--pink); 
+        }
+        
+        .comments-section { 
+            display: none; 
+            background: rgba(0,0,0,0.5); 
+            padding: 15px; 
+            border-top: 1px solid #333; 
+        }
+        .comments-list { 
+            max-height: 140px; 
+            overflow-y: auto; 
+            margin-bottom: 10px; 
+            font-size: 13px; 
+        }
+        .comment-item { 
+            padding: 6px 0; 
+            border-bottom: 1px solid #222; 
+            color: #ccc; 
+        }
+        .comment-input-group { 
+            display: flex; 
+            gap: 8px; 
+        }
+        .comment-input-group input { 
+            flex: 1; 
+            padding: 9px; 
+            border-radius: 6px; 
+            background: rgba(0,0,0,0.7); 
+            border: 1px solid var(--cyan); 
+            color: var(--cyan); 
+            font-size: 14px;
+        }
+        .comment-input-group button { 
+            background: var(--cyan); 
+            color: #000; 
+            border: none; 
+            padding: 9px 18px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 14px;
+        }
+        
+        /* Fixed Player - Mobile Optimized */
+        .player-bar {
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            background: rgba(20, 23, 34, 0.97);
+            border-top: 2px solid var(--pink); 
+            padding: 12px 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px;
+            box-shadow: 0 -5px 20px rgba(255,0,255,0.2); 
+            backdrop-filter: blur(10px); 
+            z-index: 1000;
+        }
+        .player-info { 
+            flex: 1; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+        }
+        .player-thumb { 
+            width: 46px; 
+            height: 46px; 
+            border-radius: 6px; 
+            object-fit: cover; 
+            border: 1px solid var(--cyan); 
+            box-shadow: 0 0 10px var(--cyan); 
+        }
+        .player-title { 
+            color: var(--cyan); 
+            font-weight: bold; 
+            text-shadow: 0 0 5px var(--cyan); 
+            font-size: 15px; 
+            flex: 1;
+        }
+        audio { 
+            flex: 2; 
+            height: 38px; 
+            outline: none; 
+            min-width: 180px;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 4px; }
+
+        .loader { 
+            text-align: center; 
+            color: var(--cyan); 
+            margin-top: 60px; 
+            font-size: 20px; 
+            text-shadow: 0 0 10px var(--cyan); 
+            animation: pulse 1.5s infinite; 
+        }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* MODALS - Fully Mobile Optimized */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(9, 10, 15, 0.98);
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            padding: 15px;
+        }
+        .modal-content {
+            background: var(--panel);
+            padding: 35px 25px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            border: 3px solid var(--cyan);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.6);
+            position: relative;
+            color: var(--text);
+        }
+        .modal h2 {
+            color: var(--pink);
+            text-align: center;
+            font-size: 26px;
+            text-shadow: 0 0 12px var(--pink);
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+        .modal input {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            background: rgba(0,0,0,0.75);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .modal input:focus {
+            box-shadow: 0 0 15px var(--cyan);
+        }
+        .modal button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, var(--pink), #ff44ff);
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(255,0,255,0.4);
+        }
+        .modal button:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 25px rgba(0,255,255,0.6);
+            transform: translateY(-2px);
+        }
+        .modal .switch-link {
+            color: var(--cyan);
+            text-align: center;
+            margin-top: 20px;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .modal .switch-link:hover { color: var(--pink); }
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 34px;
+            color: var(--pink);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .close:hover { color: #fff; transform: rotate(90deg); }
+
+        /* ====================== MOBILE-FIRST MEDIA QUERIES ====================== */
+        @media (max-width: 600px) {
+            header {
+                padding: 12px 15px;
+                gap: 10px;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .grid {
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+                gap: 18px;
+            }
+            .poster-container img {
+                height: 190px;
+            }
+            .card-content {
+                padding: 16px;
+            }
+            .title {
+                font-size: 17.5px;
+            }
+            .player-bar {
+                padding: 10px 12px;
+                gap: 10px;
+            }
+            .player-thumb {
+                width: 42px;
+                height: 42px;
+            }
+            .player-title {
+                font-size: 14px;
+            }
+            audio {
+                height: 36px;
+                flex: 1.8;
+            }
+            .modal-content {
+                padding: 28px 20px;
+                border-radius: 14px;
+            }
+            .modal h2 {
+                font-size: 24px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .player-info {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CYBER_TRAX</h1>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search tracks...">
+        </div>
+        
+        <div id="authPanel">
+            <!-- Logged out -->
+            <div id="loggedOutPanel" style="display: flex; gap: 10px;">
+                <button id="loginBtn" class="auth-btn" onclick="showLoginModal()">LOGIN</button>
+                <button id="signupBtn" class="auth-btn signup-btn" onclick="showSignupModal()">SIGN UP</button>
+            </div>
+            
+            <!-- Logged in -->
+            <div id="loggedInPanel" style="display: none; align-items: center; gap: 10px;">
+                <span id="userEmail" style="color: var(--cyan); font-weight: bold; font-size: 14px; text-shadow: 0 0 8px var(--cyan);"></span>
+                <button id="logoutBtn" class="auth-btn logout-btn" onclick="logout()">LOGOUT</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="loadingIndicator" class="loader">INITIALIZING MAINFRAME...</div>
+        <div class="grid" id="songGrid"></div>
+    </div>
+
+    <!-- Fixed Player -->
+    <div class="player-bar">
+        <div class="player-info">
+            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" id="playerThumb" class="player-thumb">
+            <div id="playerTitle" class="player-title">Select a track to play</div>
+        </div>
+        <audio id="audioPlayer" controls controlsList="nodownload"></audio>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideLoginModal()">×</span>
+            <h2>NEON LOGIN</h2>
+            <input type="email" id="loginEmail" placeholder="ENTER EMAIL">
+            <input type="password" id="loginPass" placeholder="ENTER PASSWORD">
+            <button onclick="performLogin()">CONNECT TO GRID</button>
+            <div class="switch-link" onclick="hideLoginModal(); showSignupModal()">No account yet? SIGN UP →</div>
+            <div class="switch-link" onclick="hideLoginModal(); showForgotModal()">Forgot password?</div>
+        </div>
+    </div>
+
+    <!-- SIGN UP MODAL -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideSignupModal()">×</span>
+            <h2>CREATE ACCESS</h2>
+            <input type="email" id="signupEmail" placeholder="ENTER EMAIL">
+            <input type="password" id="signupPass" placeholder="CREATE PASSWORD">
+            <button onclick="performSignup()">REGISTER TO MAINFRAME</button>
+            <div class="switch-link" onclick="hideSignupModal(); showLoginModal()">Already have access? LOGIN ←</div>
+        </div>
+    </div>
+
+    <!-- FORGOT PASSWORD MODAL -->
+    <div id="forgotModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="hideForgotModal()">×</span>
+            <h2>RESET SIGNAL</h2>
+            <p style="text-align:center; color:#aaa; margin-bottom:20px; font-size:14px;">Enter your email to receive a reset link</p>
+            <input type="email" id="forgotEmail" placeholder="ENTER EMAIL">
+            <button onclick="performForgot()">SEND RESET PULSE</button>
+            <div class="switch-link" onclick="hideForgotModal(); showLoginModal()">← Back to Login</div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script>
+        const firebaseConfig ={
+          apiKey: "AIzaSyD3WQJHDvRgWApZaNXW4Uyk5xrDj3LEQBQ",
+          authDomain: "test-only-12cb4.firebaseapp.com",
+          databaseURL: "https://test-only-12cb4-default-rtdb.firebaseio.com",
+          projectId: "test-only-12cb4",
+          storageBucket: "test-only-12cb4.firebasestorage.app",
+          messagingSenderId: "117153640941",
+          appId: "1:117153640941:web:19be2776f788e3bdb5b7e4"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const auth = firebase.auth();
+
+        let allSongs = [];
+        let currentUser = null;
+
+        // Real-time auth state
+        auth.onAuthStateChanged((user) => {
+            currentUser = user;
+            const loggedOutPanel = document.getElementById('loggedOutPanel');
+            const loggedInPanel = document.getElementById('loggedInPanel');
+            const userEmailEl = document.getElementById('userEmail');
+
+            if (user) {
+                loggedOutPanel.style.display = 'none';
+                loggedInPanel.style.display = 'flex';
+                userEmailEl.innerText = user.email.split('@')[0] + ' @cybertrax';
+            } else {
+                loggedOutPanel.style.display = 'flex';
+                loggedInPanel.style.display = 'none';
+            }
+        });
+
+        // Load songs
+        db.ref('songs').on('value', (snapshot) => {
+            document.getElementById('loadingIndicator').style.display = 'none';
+            allSongs = [];
+            snapshot.forEach(child => {
+                allSongs.push({ id: child.key, ...child.val() });
+            });
+            renderSongs(allSongs);
+        });
+
+        function renderSongs(songsToRender) {
+            const grid = document.getElementById('songGrid');
+            grid.innerHTML = '';
+            
+            songsToRender.forEach(song => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="poster-container" onclick="playSong('${song.id}')">
+                        <img src="${song.poster}" alt="Poster">
+                        <div class="play-overlay">▶</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="title">${song.name}</div>
+                        <div class="desc">${song.desc}</div>
+                        <div class="actions">
+                            <button class="btn-action like" onclick="likeSong('\( {song.id}')">❤️ <span id="like- \){song.id}">${song.likes || 0}</span></button>
+                            <button class="btn-action" onclick="toggleComments('${song.id}')">💬 Comment</button>
+                            <button class="btn-action" onclick="downloadSong('\( {song.id}', ' \){song.name.replace(/'/g, "\\'")}')">⬇️ Save</button>
+                        </div>
+                    </div>
+                    <div class="comments-section" id="comment-sec-${song.id}">
+                        <div class="comments-list" id="comment-list-${song.id}"></div>
+                        <div class="comment-input-group">
+                            <input type="text" id="comment-input-${song.id}" placeholder="Transmit comms...">
+                            <button onclick="addComment('${song.id}')">Send</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+                loadComments(song.id);
+            });
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = allSongs.filter(s => s.name.toLowerCase().includes(term) || s.desc.toLowerCase().includes(term));
+            renderSongs(filtered);
+        });
+
+        function playSong(id) {
+            const song = allSongs.find(s => s.id === id);
+            if (!song) return;
+            
+            document.getElementById('playerThumb').src = song.poster;
+            document.getElementById('playerTitle').innerText = song.name;
+            
+            const player = document.getElementById('audioPlayer');
+            player.src = song.music;
+            player.play().catch(e => console.log("Playback prevented:", e));
+        }
+
+        function likeSong(id) {
+            if (!currentUser) {
+                alert("🔒 ACCESS DENIED\nLogin to like tracks");
+                showLoginModal();
+                return;
+            }
+            db.ref(`songs/${id}/likes`).transaction((currentLikes) => {
+                return (currentLikes || 0) + 1;
+            });
+        }
+
+        function toggleComments(id) {
+            const sec = document.getElementById(`comment-sec-${id}`);
+            sec.style.display = sec.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function addComment(id) {
+            if (!currentUser) {
+                alert("🔒 ACCESS DENIED\nLogin to transmit comments");
+                showLoginModal();
+                return;
+            }
+            const input = document.getElementById(`comment-input-${id}`);
+            const text = input.value.trim();
+            if (text) {
+                db.ref(`comments/${id}`).push({ 
+                    text: text,
+                    user: currentUser.email.split('@')[0]
+                });
+                input.value = '';
+            }
+        }
+
+        function loadComments(songId) {
+            db.ref(`comments/${songId}`).on('value', snapshot => {
+                const list = document.getElementById(`comment-list-${songId}`);
+                if(!list) return;
+                list.innerHTML = '';
+                snapshot.forEach(child => {
+                    const data = child.val();
+                    list.innerHTML += `<div class="comment-item">> ${data.text}</div>`;
+                });
+                list.scrollTop = list.scrollHeight;
+            });
+        }
+
+        function downloadSong(id, name) {
+            const song = allSongs.find(s => s.id === id);
+            if (!song) return;
+            
+            const a = document.createElement('a');
+            a.href = song.music;
+            a.download = `${name}.mp3`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // ====================== AUTH FUNCTIONS ======================
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+        function hideLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function showSignupModal() {
+            document.getElementById('signupModal').style.display = 'flex';
+        }
+        function hideSignupModal() {
+            document.getElementById('signupModal').style.display = 'none';
+        }
+
+        function showForgotModal() {
+            document.getElementById('forgotModal').style.display = 'flex';
+        }
+        function hideForgotModal() {
+            document.getElementById('forgotModal').style.display = 'none';
+        }
+
+        function performLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPass').value;
+
+            if (!email || !password) {
+                alert("Enter email and password");
+                return;
+            }
+
+            auth.signInWithEmailAndPassword(email, password)
+                .then(() => hideLoginModal())
+                .catch((error) => alert("Login failed: " + error.message));
+        }
+
+        function performSignup() {
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPass').value;
+
+            if (!email || !password) {
+                alert("Enter email and password");
+                return;
+            }
+            if (password.length < 6) {
+                alert("Password must be at least 6 characters");
+                return;
+            }
+
+            auth.createUserWithEmailAndPassword(email, password)
+                .then(() => {
+                    hideSignupModal();
+                    setTimeout(() => {
+                        alert("✅ ACCOUNT CREATED\nYou can now login");
+                        showLoginModal();
+                    }, 300);
+                })
+                .catch((error) => alert("Signup failed: " + error.message));
+        }
+
+        function performForgot() {
+            const email = document.getElementById('forgotEmail').value.trim();
+            if (!email) return alert("Enter your email");
+
+            auth.sendPasswordResetEmail(email)
+                .then(() => {
+                    hideForgotModal();
+                    alert("✅ RESET LINK SENT\nCheck your inbox");
+                })
+                .catch((error) => alert("Failed: " + error.message));
+        }
+
+        function logout() {
+            auth.signOut();
+        }
+    </script>
+</body>
+</html>
